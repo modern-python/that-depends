@@ -55,7 +55,6 @@ from that_depends import Provide, inject
 @inject
 def handle_user(service: UserService = Provide[Container.user_service]) -> UserService:
     return service
-
 ```
 
 This is the preferred style over explicit `resolve()` / `resolve_sync()` calls in application code.
