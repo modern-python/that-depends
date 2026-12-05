@@ -45,6 +45,7 @@ nav:
 
 theme:
   name: material
+  variant: classic
   logo: assets/mark.svg
   favicon: assets/favicon.svg
   custom_dir: docs/overrides
@@ -79,6 +80,11 @@ theme:
       toggle:
         icon: material/brightness-4
         name: Switch to system preference
+
+validation:
+  links:
+    absolute_links: warn
+    unrecognized_links: warn
 
 markdown_extensions:
   - toc:

@@ -51,4 +51,7 @@ unhook:
     uv run pre-commit uninstall
 
 docs:
-    uvx --with-requirements docs/requirements.txt mkdocs serve
+    uvx --from zensical==0.1.5 zensical serve
+
+docs-build:
+    uvx --from zensical==0.1.5 zensical build --strict
