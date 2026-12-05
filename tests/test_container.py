@@ -1,3 +1,4 @@
+import asyncio
 import random
 import typing
 from inspect import signature
@@ -197,3 +198,38 @@ def test_container_sync_teardown_reraises_single_error_after_cleanup() -> None:
 
     assert raised.value is error
     assert finalized == ["healthy"]
+
+
+async def test_detached_finalizer_error_is_raised_after_container_teardown() -> None:
+    started = asyncio.Event()
+    release = asyncio.Event()
+    error = ValueError("detached finalizer failed")
+    tasks: list[asyncio.Task[None]] = []
+
+    async def detached() -> typing.AsyncIterator[None]:
+        yield
+        started.set()
+        await release.wait()
+        raise error
+
+    resource = providers.Resource(detached)
+
+    async def spawn_cleanup() -> typing.AsyncIterator[None]:
+        yield
+        tasks.append(asyncio.create_task(resource.tear_down()))
+        await started.wait()
+
+    class DetachedTeardownContainer(BaseContainer):
+        launcher = providers.Resource(spawn_cleanup)
+
+    await resource.resolve()
+    await DetachedTeardownContainer.init_resources()
+    try:
+        await DetachedTeardownContainer.tear_down()
+    finally:
+        release.set()
+
+    (task,) = tasks
+    with pytest.raises(ValueError, match="detached finalizer failed") as raised:
+        await task
+    assert raised.value is error
