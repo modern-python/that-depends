@@ -9,6 +9,7 @@ from operator import attrgetter
 import typing_extensions
 from typing_extensions import override
 
+from that_depends._teardown import capture_teardown_error
 from that_depends.entities.resource_context import ResourceContext
 from that_depends.providers.mixin import ProviderWithArguments, SupportsTeardown
 from that_depends.utils import UNSET, is_set
@@ -385,13 +386,15 @@ class AbstractProvider(abc.ABC, typing.Generic[T_co]):
         """Tear down all child providers."""
         eligible_children = [child for child in self._children if isinstance(child, SupportsTeardown)]
         for child in eligible_children:
-            await child.tear_down()
+            with capture_teardown_error():
+                await child.tear_down()
 
     def _tear_down_children_sync(self, propagate: bool = True, raise_on_async: bool = True) -> None:
         """Tear down all child providers."""
         eligible_children = [child for child in self._children if isinstance(child, SupportsTeardown)]
         for child in eligible_children:
-            child.tear_down_sync(raise_on_async=raise_on_async, propagate=propagate)
+            with capture_teardown_error():
+                child.tear_down_sync(raise_on_async=raise_on_async, propagate=propagate)
 
 
 class AbstractResource(ProviderWithArguments, AbstractProvider[T_co], abc.ABC):

@@ -8,6 +8,7 @@ from typing import TYPE_CHECKING
 from typing_extensions import override
 
 import that_depends
+from that_depends._teardown import capture_teardown_error, collect_teardown_errors
 from that_depends.exceptions import TypeNotBoundError
 from that_depends.providers import AbstractProvider, Resource
 from that_depends.providers.context_resources import ContextResource, ContextScope, ContextScopes
@@ -114,14 +115,23 @@ class BaseContainerMeta(abc.ABCMeta):
 
         return cls.containers
 
-    async def tear_down(cls) -> None:
-        """Tear down all singleton and resource providers."""
-        for provider in reversed(cls.get_providers().values()):
-            if isinstance(provider, SupportsTeardown):
-                await provider.tear_down()
+    async def tear_down(cls, *, raise_on_error: typing.Literal["first", "collect"] = "first") -> None:
+        """Tear down singleton and resource providers.
 
-        for container in cls.get_containers():
-            await container.tear_down()
+        Args:
+            raise_on_error: Stop at the first error by default. Use "collect" to continue
+                teardown and raise an ExceptionGroup containing the errors.
+
+        """
+        with collect_teardown_errors(enabled=raise_on_error == "collect"):
+            for provider in reversed(cls.get_providers().values()):
+                if isinstance(provider, SupportsTeardown):
+                    with capture_teardown_error():
+                        await provider.tear_down()
+
+            for container in cls.get_containers():
+                with capture_teardown_error():
+                    await container.tear_down()
 
     def get_provider_for_type(cls, t: type[T]) -> AbstractProvider[T]:
         """Get a provider for a given type.
@@ -149,19 +159,24 @@ class BaseContainerMeta(abc.ABCMeta):
         msg = f"Type {t} is not bound to any provider in container {cls.name()}"
         raise TypeNotBoundError(msg)
 
-    def tear_down_sync(cls) -> None:
-        """Tear down all sync singleton and resource providers."""
-        for provider in reversed(cls.get_providers().values()):
-            if isinstance(provider, Resource):
-                if not provider._is_async:  # noqa: SLF001
-                    provider.tear_down_sync()
-                continue
+    def tear_down_sync(cls, *, raise_on_error: typing.Literal["first", "collect"] = "first") -> None:
+        """Tear down sync singleton and resource providers.
 
-            if isinstance(provider, SupportsTeardown):
-                provider.tear_down_sync()
-                continue
-        for container in cls.get_containers():
-            container.tear_down_sync()
+        Args:
+            raise_on_error: Stop at the first error by default. Use "collect" to continue
+                teardown and raise an ExceptionGroup containing the errors.
+
+        """
+        with collect_teardown_errors(enabled=raise_on_error == "collect"):
+            for provider in reversed(cls.get_providers().values()):
+                if isinstance(provider, Resource) and provider._is_async:  # noqa: SLF001
+                    continue
+                if isinstance(provider, SupportsTeardown):
+                    with capture_teardown_error():
+                        provider.tear_down_sync()
+            for container in cls.get_containers():
+                with capture_teardown_error():
+                    container.tear_down_sync()
 
     @typing.overload
     def inject(cls, func: typing.Callable[P, T]) -> typing.Callable[P, T]: ...

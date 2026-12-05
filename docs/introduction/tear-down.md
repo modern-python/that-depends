@@ -107,3 +107,14 @@ all providers in your container are sync.
 
 > Container methods do not support the `propagate` & `raise_on_async` arguments, so if you
 > need more granular control try to tear down the providers explicitly.
+
+By default, container teardown stops at the first error and raises it immediately.
+Use `raise_on_error="collect"` to continue through the remaining finalizers,
+including those in connected containers, and raise one `ExceptionGroup` with
+the collected exceptions. If cleanup succeeds, the call returns normally.
+Cancellation and other `BaseException` signals propagate immediately.
+
+```python
+await MyContainer.tear_down(raise_on_error="collect")
+MyContainer.tear_down_sync(raise_on_error="collect")
+```
