@@ -27,14 +27,9 @@ be clean. There is no `ty` here, despite the org-level tooling note.
 
 ## Docs
 
-Docs are MkDocs Material, but **Read the Docs builds and hosts them**
-([`.readthedocs.yaml`](.readthedocs.yaml) → `docs/requirements.txt` → `mkdocs.yml`),
-unlike the rest of the org, which uses the GitHub Pages workflow. Two consequences:
+[Read the Docs configuration](.readthedocs.yaml) builds and hosts the Zensical site.
+CI runs the shared docs validator and `just docs-build`. Use `just docs` for local preview.
 
-- **Nothing builds the docs in CI.** A broken link or a bad snippet lands on `main` and
-  only surfaces in the Read the Docs build afterwards. `just docs` serves the site
-  locally, but it is `mkdocs serve` without `--strict`: a bad link warns in the log
-  rather than failing, so read the output instead of just checking that the page renders.
 - A user-facing page needs **two** entries in [`mkdocs.yml`](mkdocs.yml): the `nav` tree,
   and the `llmstxt` plugin's `sections`. Miss the second and the page is absent from
   `llms.txt` / `llms-full.txt`, which is what agent readers and the Context7 index
