@@ -115,15 +115,15 @@ class BaseContainerMeta(abc.ABCMeta):
 
         return cls.containers
 
-    async def tear_down(cls, *, raise_on_error: typing.Literal["first", "collect"] = "first") -> None:
-        """Tear down singleton and resource providers.
+    async def tear_down(cls) -> None:
+        """Tear down all singleton and resource providers.
 
-        Args:
-            raise_on_error: Stop at the first error by default. Use "collect" to continue
-                teardown and raise an ExceptionGroup containing the errors.
+        Raises:
+            Exception: The original exception if one finalizer fails.
+            ExceptionGroup: All exceptions if multiple finalizers fail.
 
         """
-        with collect_teardown_errors(enabled=raise_on_error == "collect"):
+        with collect_teardown_errors():
             for provider in reversed(cls.get_providers().values()):
                 if isinstance(provider, SupportsTeardown):
                     with capture_teardown_error():
@@ -159,15 +159,15 @@ class BaseContainerMeta(abc.ABCMeta):
         msg = f"Type {t} is not bound to any provider in container {cls.name()}"
         raise TypeNotBoundError(msg)
 
-    def tear_down_sync(cls, *, raise_on_error: typing.Literal["first", "collect"] = "first") -> None:
-        """Tear down sync singleton and resource providers.
+    def tear_down_sync(cls) -> None:
+        """Tear down all sync singleton and resource providers.
 
-        Args:
-            raise_on_error: Stop at the first error by default. Use "collect" to continue
-                teardown and raise an ExceptionGroup containing the errors.
+        Raises:
+            Exception: The original exception if one finalizer fails.
+            ExceptionGroup: All exceptions if multiple finalizers fail.
 
         """
-        with collect_teardown_errors(enabled=raise_on_error == "collect"):
+        with collect_teardown_errors():
             for provider in reversed(cls.get_providers().values()):
                 if isinstance(provider, Resource) and provider._is_async:  # noqa: SLF001
                     continue

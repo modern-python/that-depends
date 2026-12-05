@@ -13,10 +13,10 @@ _errors: contextvars.ContextVar[_TeardownErrors | None] = contextvars.ContextVar
 
 
 @contextlib.contextmanager
-def collect_teardown_errors(*, enabled: bool) -> Generator[None, None, None]:
+def collect_teardown_errors() -> Generator[None, None, None]:
     """Collect errors for the duration of one container teardown."""
     current = _errors.get()
-    if not enabled or (current is not None and current.active):
+    if current is not None and current.active:
         yield
         return
 
@@ -27,6 +27,8 @@ def collect_teardown_errors(*, enabled: bool) -> Generator[None, None, None]:
     finally:
         collected.active = False
         _errors.reset(token)
+    if len(collected.errors) == 1:
+        raise collected.errors[0]
     if collected.errors:
         msg = "Container teardown failed"
         raise ExceptionGroup(msg, collected.errors)

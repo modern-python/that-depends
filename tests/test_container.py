@@ -128,10 +128,10 @@ async def test_container_collects_teardown_errors(*, use_async: bool) -> None:
 
     if use_async:
         with pytest.raises(ExceptionGroup) as raised:
-            await CollectTeardownContainer.tear_down(raise_on_error="collect")
+            await CollectTeardownContainer.tear_down()
     else:
         with pytest.raises(ExceptionGroup) as raised:
-            CollectTeardownContainer.tear_down_sync(raise_on_error="collect")
+            CollectTeardownContainer.tear_down_sync()
 
     assert raised.value.exceptions == (last_error, first_error)
     assert finalized == ["last", "middle", "first"]
@@ -140,7 +140,7 @@ async def test_container_collects_teardown_errors(*, use_async: bool) -> None:
         await CollectTeardownContainer.tear_down()
 
 
-async def test_container_collects_errors_from_connected_async_resources() -> None:
+async def test_container_reraises_single_error_after_connected_resources_close() -> None:
     finalized: list[str] = []
     error = ValueError("connected resource failed")
 
@@ -165,15 +165,15 @@ async def test_container_collects_errors_from_connected_async_resources() -> Non
     ParentTeardownContainer.connect_containers(FailingTeardownContainer, HealthyTeardownContainer)
     await ParentTeardownContainer.init_resources()
 
-    with pytest.raises(ExceptionGroup) as raised:
-        await ParentTeardownContainer.tear_down(raise_on_error="collect")
+    with pytest.raises(ValueError, match="connected resource failed") as raised:
+        await ParentTeardownContainer.tear_down()
 
-    assert raised.value.exceptions == (error,)
+    assert raised.value is error
     assert finalized == ["failing", "healthy"]
-    await ParentTeardownContainer.tear_down(raise_on_error="collect")
+    await ParentTeardownContainer.tear_down()
 
 
-async def test_container_teardown_stops_at_first_error_by_default() -> None:
+def test_container_sync_teardown_reraises_single_error_after_cleanup() -> None:
     finalized: list[str] = []
     error = ValueError("last resource failed")
 
@@ -185,16 +185,15 @@ async def test_container_teardown_stops_at_first_error_by_default() -> None:
         yield
         raise error
 
-    class FailFastTeardownContainer(BaseContainer):
+    class SyncTeardownContainer(BaseContainer):
         first = providers.Resource(healthy)
         last = providers.Resource(failing)
 
-    await FailFastTeardownContainer.init_resources()
+    SyncTeardownContainer.first.resolve_sync()
+    SyncTeardownContainer.last.resolve_sync()
 
     with pytest.raises(ValueError, match="last resource failed") as raised:
-        await FailFastTeardownContainer.tear_down()
+        SyncTeardownContainer.tear_down_sync()
 
     assert raised.value is error
-    assert finalized == []
-    await FailFastTeardownContainer.tear_down()
     assert finalized == ["healthy"]
