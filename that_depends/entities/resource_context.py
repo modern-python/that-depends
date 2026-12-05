@@ -6,6 +6,7 @@ import warnings
 
 from typing_extensions import override
 
+from that_depends._teardown import capture_teardown_error
 from that_depends.providers.mixin import CannotTearDownSyncError, SupportsTeardown
 from that_depends.utils import UNSET, Unset, is_set
 
@@ -73,10 +74,11 @@ class ResourceContext(SupportsTeardown, typing.Generic[T_co]):
         if not is_set(context_stack):
             return
 
-        if self.is_context_stack_async(context_stack):
-            await context_stack.aclose()
-        elif self.is_context_stack_sync(context_stack):
-            context_stack.close()
+        with capture_teardown_error():
+            if self.is_context_stack_async(context_stack):
+                await context_stack.aclose()
+            elif self.is_context_stack_sync(context_stack):
+                context_stack.close()
         self.set_context_state(instance=UNSET, context_stack=UNSET)
 
     @override
@@ -87,7 +89,8 @@ class ResourceContext(SupportsTeardown, typing.Generic[T_co]):
             return
 
         if self.is_context_stack_sync(context_stack):
-            context_stack.close()
+            with capture_teardown_error():
+                context_stack.close()
             self.set_context_state(instance=UNSET, context_stack=UNSET)
         elif self.is_context_stack_async(context_stack):
             msg = "Cannot tear down async context in sync mode"

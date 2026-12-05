@@ -107,3 +107,9 @@ all providers in your container are sync.
 
 > Container methods do not support the `propagate` & `raise_on_async` arguments, so if you
 > need more granular control try to tear down the providers explicitly.
+
+Container teardown continues through the remaining finalizers when one fails,
+including finalizers in connected containers. After cleanup, it re-raises a single
+exception as-is or raises an `ExceptionGroup` with all exceptions if several
+finalizers failed. If cleanup succeeds, the call returns normally. Cancellation and
+other `BaseException` signals propagate immediately.
