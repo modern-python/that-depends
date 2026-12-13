@@ -31,6 +31,10 @@ Features:
 - Injecting dependencies in functions and coroutines without wiring.
 
 
+<p align="center">
+  <img src="docs/assets/that-depends-sticker.png" alt="that-depends sticker" width="240">
+</p>
+
 ### Installation
 ```bash
 pip install that-depends
