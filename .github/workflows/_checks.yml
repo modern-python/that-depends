@@ -27,9 +27,6 @@ jobs:
           - "3.13"
           - "3.14"
           - "3.15"
-        faststream-version:
-          - "<0.6.0"
-          - ">=0.6.0"
     steps:
       - uses: actions/checkout@v6
       - uses: extractions/setup-just@v4
@@ -39,7 +36,7 @@ jobs:
       - run: uv python install ${{ matrix.python-version }}
       - run: uv python pin ${{ matrix.python-version }}
       - run: just install
-      - run: uv run --with "faststream${{ matrix.faststream-version }}" pytest . --cov=. --cov-report xml
+      - run: just test-ci
         env:
           REQUIRE_INTEGRATIONS: "1"
       - uses: codecov/codecov-action@v5.4.3

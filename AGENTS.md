@@ -70,9 +70,8 @@ shuffles test order and `asyncio_mode` is `auto`, so a test that leaves provider
 behind fails somewhere else, non-deterministically. A test module that defines its own
 container owns its own teardown.
 
-CI runs the suite against **both** `faststream` major lines, so
-`that_depends/integrations/faststream.py` has to work on each: a change there that only
-passes locally is not verified. Coverage is uploaded to Codecov and the local run sets
+CI runs the FastStream integration against the latest supported release and
+the declared minimum dependency version (FastStream 0.6.0). Coverage is uploaded to Codecov and the local run sets
 no `fail_under`, so `just test` passing says nothing about coverage.
 
 ## Workflow

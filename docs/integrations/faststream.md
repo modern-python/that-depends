@@ -5,6 +5,9 @@
     equivalent FastStream integration for [`modern-di`](https://github.com/modern-python/modern-di),
     the newer sibling DI framework.
 
+The FastStream integration requires FastStream 0.6.0 or newer. Applications using
+FastStream 0.5 should upgrade FastStream or keep their existing that-depends release.
+
 `that-depends` works out of the box with `faststream.Depends()`:
 
 ```python hl_lines="14"
