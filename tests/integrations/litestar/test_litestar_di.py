@@ -1,11 +1,9 @@
 import typing
-from functools import partial
-from typing import Annotated
 from unittest.mock import Mock
 
 from litestar import Controller, Litestar, Router, get
-from litestar.di import Provide
-from litestar.params import Dependency
+from litestar.di import NamedDependency, Provide
+from litestar.params import SkipValidation
 from litestar.status_codes import HTTP_200_OK
 from litestar.testing import TestClient
 
@@ -41,9 +39,6 @@ class DIContainer(BaseContainer):
     some_service = providers.Factory(SomeService)
 
 
-_NoValidationDependency = partial(Dependency, skip_validation=True)
-
-
 class MyController(Controller):
     path = "/controller"
     dependencies = {"controller_dependency": Provide(DIContainer.list_fn)}  # noqa: RUF012
@@ -56,10 +51,10 @@ class MyController(Controller):
     )
     async def my_route_handler(
         self,
-        app_dependency: bool,
-        router_dependency: str,
-        controller_dependency: list[str],
-        local_dependency: int,
+        app_dependency: NamedDependency[bool],
+        router_dependency: NamedDependency[str],
+        controller_dependency: NamedDependency[list[str]],
+        local_dependency: NamedDependency[int],
     ) -> dict[str, typing.Any]:
         return {
             "app_dependency": app_dependency,
@@ -70,7 +65,7 @@ class MyController(Controller):
 
     @get(path="/mock_overriding", dependencies={"some_service": Provide(DIContainer.some_service)})
     async def mock_overriding_endpoint_handler(
-        self, some_service: Annotated[SomeService, _NoValidationDependency()]
+        self, some_service: NamedDependency[SkipValidation[SomeService]]
     ) -> None:
         assert isinstance(some_service, Mock)
 

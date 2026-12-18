@@ -144,7 +144,7 @@ def _set_current_scope(scope: ContextScope | None) -> Token[ContextScope | None]
 
 
 @contextlib.contextmanager
-def _enter_named_scope(scope: ContextScope) -> typing.Iterator[ContextScope]:
+def _enter_named_scope(scope: ContextScope) -> typing.Generator[ContextScope, None, None]:
     token = _set_current_scope(scope)
     try:
         yield scope
@@ -474,7 +474,7 @@ class ContextResource(
 
     @contextlib.asynccontextmanager
     @override
-    async def context_async(self, force: bool = False) -> typing.AsyncIterator[ResourceContext[T_co]]:
+    async def context_async(self, force: bool = False) -> typing.AsyncGenerator[ResourceContext[T_co], None]:
         token = self._token
 
         async with self._async_lock:

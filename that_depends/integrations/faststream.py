@@ -64,6 +64,7 @@ if Version(_FASTSTREAM_VERSION) >= Version("0.6.0"):  # pragma: no cover
                 await self._context.__aexit__(exc_type, exc_val, exc_tb)
             return None
 
+        # pyrefly: ignore[deprecated]
         def __call__(self, msg: Any = None, **kwargs: Any) -> "DIContextMiddleware":  # noqa: ANN401
             """Create an instance of DIContextMiddleware.
 
@@ -77,7 +78,7 @@ if Version(_FASTSTREAM_VERSION) >= Version("0.6.0"):  # pragma: no cover
             """
             context = kwargs.get("context")
 
-            return DIContextMiddleware(
+            return DIContextMiddleware(  # pyrefly: ignore[deprecated]
                 *self._context_items,
                 msg=msg,  # type:ignore[unexpected-keyword]
                 context=context,  # type:ignore[unexpected-keyword]

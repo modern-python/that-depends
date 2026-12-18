@@ -10,7 +10,7 @@ import contextlib
 import typing
 
 from litestar import Litestar, get
-from litestar.di import Provide
+from litestar.di import NamedDependency, Provide
 from litestar.status_codes import HTTP_200_OK
 from litestar.testing import TestClient
 
@@ -26,12 +26,12 @@ class DIContainer(BaseContainer):
 
 
 @get("/")
-async def index(injected: str) -> str:
+async def index(injected: NamedDependency[str]) -> str:
     return injected
 
 
 @contextlib.asynccontextmanager
-async def lifespan_manager(_: Litestar) -> typing.AsyncIterator[None]:
+async def lifespan_manager(_: Litestar) -> typing.AsyncGenerator[None, None]:
     try:
         yield
     finally:

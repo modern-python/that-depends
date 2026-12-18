@@ -29,7 +29,7 @@ class State(AbstractProvider[T]):
         self._state: ContextVar[T | Unset] = ContextVar(f"STATE_{uuid.uuid4()}", default=UNSET)
 
     @contextmanager
-    def init(self, state: T) -> typing.Iterator[T]:
+    def init(self, state: T) -> typing.Generator[T, None, None]:
         """Set the state provider's value.
 
         Args:

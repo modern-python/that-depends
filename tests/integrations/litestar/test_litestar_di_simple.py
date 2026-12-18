@@ -1,7 +1,7 @@
 import datetime as dt
 
 from litestar import Litestar, get
-from litestar.di import Provide
+from litestar.di import NamedDependency, Provide
 from litestar.status_codes import HTTP_200_OK
 from litestar.testing import TestClient
 
@@ -9,7 +9,7 @@ from tests import container
 
 
 @get("/")
-async def index(injected: dt.datetime) -> dt.datetime:
+async def index(injected: NamedDependency[dt.datetime]) -> dt.datetime:
     return injected
 
 

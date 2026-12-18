@@ -109,13 +109,11 @@ we need to change the typing of the injected parameter as follows:
 
 ```python3
 import typing
-from functools import partial
-from typing import Annotated
 from unittest.mock import Mock
 
 from litestar import Litestar, Router, get
-from litestar.di import Provide
-from litestar.params import Dependency
+from litestar.di import NamedDependency, Provide
+from litestar.params import SkipValidation
 from litestar.testing import TestClient
 
 from that_depends import BaseContainer, providers
@@ -132,18 +130,7 @@ class DIContainer(BaseContainer):
 
 @get(path="/another-endpoint", dependencies={"example_service": Provide(DIContainer.example_service)})
 async def endpoint_handler(
-    example_service: Annotated[ExampleService, Dependency(skip_validation=True)],
-) -> dict[str, typing.Any]:
-    return {"object": example_service.do_smth()}
-
-
-# or if you want a little less code
-NoValidationDependency = partial(Dependency, skip_validation=True)
-
-
-@get(path="/another-endpoint", dependencies={"example_service": Provide(DIContainer.example_service)})
-async def endpoint_handler(
-    example_service: Annotated[ExampleService, NoValidationDependency()],
+    example_service: NamedDependency[SkipValidation[ExampleService]],
 ) -> dict[str, typing.Any]:
     return {"object": example_service.do_smth()}
 
@@ -169,8 +156,8 @@ def test_litestar_endpoint_with_overriding() -> None:
     assert response.json()["object"] == "mock func"
 ```
 
-More about `Dependency` 
-in the [Litestar documentation](https://docs.litestar.dev/2/usage/dependency-injection.html#the-dependency-function).
+More about `NamedDependency` and `SkipValidation`
+in the [Litestar dependency injection documentation](https://docs.litestar.dev/2/usage/dependency-injection.html).
 
 ---
 
