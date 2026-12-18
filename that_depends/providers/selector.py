@@ -92,7 +92,7 @@ class Selector(ProviderWithArguments, ProviderWithResolutionContext, AbstractPro
         self._reset_arguments_registration()
 
     @contextmanager
-    def _pin_selected_provider(self, provider: AbstractProvider[T_co]) -> typing.Iterator[None]:
+    def _pin_selected_provider(self, provider: AbstractProvider[T_co]) -> typing.Generator[None, None, None]:
         """Keep a selected provider stable for the current resolution context.
 
         Args:
@@ -112,7 +112,7 @@ class Selector(ProviderWithArguments, ProviderWithResolutionContext, AbstractPro
     @override
     async def resolution_context(
         self,
-    ) -> typing.AsyncIterator[typing.Collection[AbstractProvider[typing.Any]]]:
+    ) -> typing.AsyncGenerator[typing.Collection[AbstractProvider[typing.Any]], None]:
         """Expose the selected provider for one asynchronous root resolution.
 
         Overrides bypass provider selection because resolving the selector returns
@@ -135,7 +135,7 @@ class Selector(ProviderWithArguments, ProviderWithResolutionContext, AbstractPro
     @override
     def resolution_context_sync(
         self,
-    ) -> typing.Iterator[typing.Collection[AbstractProvider[typing.Any]]]:
+    ) -> typing.Generator[typing.Collection[AbstractProvider[typing.Any]], None, None]:
         """Expose the selected provider for one synchronous root resolution.
 
         Overrides bypass provider selection because resolving the selector returns

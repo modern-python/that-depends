@@ -83,7 +83,7 @@ class _TestDynamicProvider(
     @override
     async def resolution_context(
         self,
-    ) -> typing.AsyncIterator[typing.Collection[providers.AbstractProvider[typing.Any]]]:
+    ) -> typing.AsyncGenerator[typing.Collection[providers.AbstractProvider[typing.Any]], None]:
         self._events.append(f"enter:{self._name}")
         self._active = True
         try:
@@ -96,7 +96,7 @@ class _TestDynamicProvider(
     @override
     def resolution_context_sync(
         self,
-    ) -> typing.Iterator[typing.Collection[providers.AbstractProvider[typing.Any]]]:
+    ) -> typing.Generator[typing.Collection[providers.AbstractProvider[typing.Any]], None, None]:
         self._events.append(f"enter:{self._name}")
         self._active = True
         try:
@@ -630,7 +630,7 @@ def test_sync_injection_stack_closes_entered_context_managers() -> None:
     events: list[str] = []
 
     @contextmanager
-    def _managed() -> typing.Iterator[str]:
+    def _managed() -> typing.Generator[str, None, None]:
         events.append("enter")
         try:
             yield "value"
@@ -1315,7 +1315,7 @@ def test_simple_injection_into_iterator_sync() -> None:
 
     @contextmanager
     @inject
-    def _injected(val: float = Provide[_Container.sync_resource]) -> typing.Iterator[float]:
+    def _injected(val: float = Provide[_Container.sync_resource]) -> typing.Generator[float, None, None]:
         yield val
 
     with _injected() as val:
@@ -1332,7 +1332,7 @@ async def test_simple_injection_into_iterator_async() -> None:
 
     @asynccontextmanager
     @inject
-    async def _injected(val: float = Provide[_Container.async_resource]) -> typing.AsyncIterator[float]:
+    async def _injected(val: float = Provide[_Container.async_resource]) -> typing.AsyncGenerator[float, None]:
         yield val
 
     async with _injected() as val:
@@ -1415,7 +1415,7 @@ def test_simple_override_injection_into_iterator_sync() -> None:
 
     @contextmanager
     @inject
-    def _injected(val: float = Provide[_Container.sync_resource]) -> typing.Iterator[float]:
+    def _injected(val: float = Provide[_Container.sync_resource]) -> typing.Generator[float, None, None]:
         yield val
 
     override_value = 10.0
@@ -1433,7 +1433,7 @@ async def test_simple_override_injection_into_iterator_async() -> None:
 
     @asynccontextmanager
     @inject
-    async def _injected(val: float = Provide[_Container.async_resource]) -> typing.AsyncIterator[float]:
+    async def _injected(val: float = Provide[_Container.async_resource]) -> typing.AsyncGenerator[float, None]:
         yield val
 
     override_value = 10.0

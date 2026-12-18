@@ -290,7 +290,7 @@ class AbstractProvider(abc.ABC, typing.Generic[T_co]):
                 await child.tear_down(propagate=propagate)
 
     @contextmanager
-    def override_context_sync(self, mock: object) -> typing.Iterator[None]:
+    def override_context_sync(self, mock: object) -> typing.Generator[None, None, None]:
         """Override the provider with a mock object temporarily.
 
         Args:
@@ -307,7 +307,7 @@ class AbstractProvider(abc.ABC, typing.Generic[T_co]):
             self.reset_override_sync()
 
     @asynccontextmanager
-    async def override_context(self, mock: object) -> typing.AsyncIterator[None]:
+    async def override_context(self, mock: object) -> typing.AsyncGenerator[None, None]:
         """Override the provider with a mock object temporarily.
 
         Args:

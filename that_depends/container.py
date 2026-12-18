@@ -36,7 +36,7 @@ class BaseContainer(metaclass=BaseContainerMeta):
 
     @classmethod
     @asynccontextmanager
-    async def context_async(cls, force: bool = False) -> typing.AsyncIterator[None]:
+    async def context_async(cls, force: bool = False) -> typing.AsyncGenerator[None, None]:
         """Enter async contexts for all connected containers and context resources."""
         async with AsyncExitStack() as stack:
             for container in cls.get_containers():
@@ -48,7 +48,7 @@ class BaseContainer(metaclass=BaseContainerMeta):
 
     @classmethod
     @contextmanager
-    def context_sync(cls, force: bool = False) -> typing.Iterator[None]:
+    def context_sync(cls, force: bool = False) -> typing.Generator[None, None, None]:
         """Enter sync contexts for all connected containers and sync context resources."""
         with ExitStack() as stack:
             for container in cls.get_containers():
@@ -177,7 +177,9 @@ class BaseContainer(metaclass=BaseContainerMeta):
 
     @classmethod
     @contextmanager
-    def override_providers_sync(cls, providers_for_overriding: dict[str, typing.Any]) -> typing.Iterator[None]:
+    def override_providers_sync(
+        cls, providers_for_overriding: dict[str, typing.Any]
+    ) -> typing.Generator[None, None, None]:
         """Override several providers with mocks simultaneously.
 
         Args:
