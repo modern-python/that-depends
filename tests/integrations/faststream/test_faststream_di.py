@@ -1,13 +1,11 @@
-import contextlib
 import datetime as dt
 import typing
 
-import pytest
 from faststream import Depends
 from faststream.nats import NatsBroker, TestNatsBroker
 
 from tests import container
-from that_depends.integrations.faststream import DIContextMiddleware  # pyrefly: ignore[deprecated]
+from that_depends.integrations.faststream import DIContextMiddleware
 
 
 TEST_SUBJECT = "test"
@@ -38,16 +36,10 @@ async def index_subscriber(
 
 
 async def test_read_main() -> None:
-    warning = (
-        pytest.warns(DeprecationWarning, match="Will be removed with faststream v1")
-        if getattr(DIContextMiddleware, "__deprecated__", None)  # pyrefly: ignore[deprecated]
-        else contextlib.nullcontext()
-    )
-    with warning:
-        broker = NatsBroker(middlewares=[DIContextMiddleware(container.DIContainer.context_resource)])  # pyrefly: ignore[deprecated]
-        broker.subscriber(TEST_SUBJECT)(index_subscriber)
-        async with TestNatsBroker(broker) as br:
-            result = await br.request(None, TEST_SUBJECT)
+    broker = NatsBroker(middlewares=[DIContextMiddleware(container.DIContainer.context_resource)])
+    broker.subscriber(TEST_SUBJECT)(index_subscriber)
+    async with TestNatsBroker(broker) as br:
+        result = await br.request(None, TEST_SUBJECT)
 
-            result_str = typing.cast(str, await result.decode())
-            assert dt.datetime.fromisoformat(result_str) == await container.DIContainer.async_resource()
+        result_str = typing.cast(str, await result.decode())
+        assert dt.datetime.fromisoformat(result_str) == await container.DIContainer.async_resource()
