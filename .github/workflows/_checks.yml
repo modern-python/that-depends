@@ -39,7 +39,7 @@ jobs:
       - run: just test-ci
         env:
           REQUIRE_INTEGRATIONS: "1"
-      - uses: codecov/codecov-action@v5.4.3
+      - uses: codecov/codecov-action@v6.0.2
         env:
           CODECOV_TOKEN: ${{ secrets.CODECOV_TOKEN }}
         with:
